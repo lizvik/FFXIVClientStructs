@@ -27,6 +27,18 @@ This project would not be possible without significant work from many members of
 
 [Too many](https://github.com/aers/FFXIVClientStructs/graphs/contributors) to list.
 
+## CN-specific layouts
+
+The CN client has persistent layout differences relative to the global client:
+
+- `AtkModule`: `Size = 0x82F0 - 0x10`, `TextInput` through `IsHudInitialized` shifted by `- 0x10`
+- `RaptureAtkModule`: `Size = 0x2A980 - 0x10`, `UIScene` through `ShellCommands` shifted by `- 0x10`
+- `UIModule`: `Size = 0xFFBA0 - 0x10`, `InfoModule` through `UIInputModule` shifted by `- 0x10` (`UI3DModule` at `0xBB150` and `RaptureAtkModule` at `0xD2690` remain unchanged)
+- `AtkFontManager.Font`: 21 texture slots (`Size = 0x1A8`) instead of 10 (`0xF8`), shifting `AtkFontAnalyzer` / `AtkFontAnalyzerRenderer` / `AtkFontAnalyzerRenderCount`
+- `GameWindow`: CN launch argument fields (`SessionId` @ `0xA0`, `SndaID` @ `0xA8`, `cmdLine` @ `0xB8`)
+
+Validate these offsets against the CN `ffxiv_dx11.exe` executable when syncing upstream changes.
+
 ## For Library Users
 
 ### Signature Resolution
