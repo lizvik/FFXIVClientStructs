@@ -32,19 +32,29 @@ public unsafe partial struct SoundManager {
     /// <summary> 1.0f. Set to 0 or 1 by <see cref="Game.ContentsReplayManager"/> during the playback of a recording, for SE, Voice, BG, Foot, PlacedNPC, TimeStretchBGM, Zingle, CommonVFX, BGEnv, Walla and Instruments. </summary>
     [FieldOffset(0x18C), FixedSizeArray] internal FixedSizeArray21<float> _replayVolume;
     [FieldOffset(0x1E0), FixedSizeArray] internal FixedSizeArray21<bool> _busMuted;
-    [FieldOffset(0x1F5), FixedSizeArray] internal FixedSizeArray21<bool> _busAlwaysOn;
+    [FieldOffset(0x1F5), FixedSizeArray, Obsolete("Renamed to BusMuteWhenWindowInactive")] internal FixedSizeArray21<bool> _busAlwaysOn;
+    /// <summary>
+    /// Controlled by the individual options under System Configuration -&gt; Sound -&gt; Play sounds when window is not active.<br/>
+    /// Only used when <see cref="MuteSoundsWhenWindowInactive"/> is <see langword="false"/>.
+    /// </summary>
+    /// <remarks> Index is <see cref="SoundBus"/>. </remarks>
+    [FieldOffset(0x1F5), FixedSizeArray] internal FixedSizeArray21<bool> _busMuteWhenWindowInactive;
 
     [FieldOffset(0x220)] public SoundDataMemory* SoundDataPool; // This points to +8 bytes into the allocated memory.
     [FieldOffset(0x228)] public SoundData* InactiveSoundDataListHead;
     [FieldOffset(0x230)] public SoundData* ActiveSoundDataListHead;
 
-    [FieldOffset(0x24A)] public bool PlaySoundsWhenWindowInactive; // inverted config option IsSoundAlways
-    [FieldOffset(0x24B)] public bool IsSndMaster; // same as config option IsSndMaster
+    [FieldOffset(0x24A), Obsolete("Renamed to MuteSoundsWhenWindowInactive.")] public bool PlaySoundsWhenWindowInactive;
+    /// <summary> Controlled by System Configuration -&gt; Sound -&gt; Play sounds when window is not active. </summary>
+    /// <remarks> Inverted value of config option <c>IsSoundAlways</c>. </remarks>
+    [FieldOffset(0x24A)] public bool MuteSoundsWhenWindowInactive;
+    /// <summary> Controlled by System Configuration -&gt; Sound -&gt; Volume Settings -&gt; Master Volume (the mute toggle). </summary>
+    /// <remarks> Value of config option <c>IsSndMaster</c>. </remarks>
+    [FieldOffset(0x24B)] public bool IsSndMaster;
     [FieldOffset(0x24C)] public bool WindowInactive;
 
     [FieldOffset(0x320)] public SoundData* WeatherSoundData;
-    [FieldOffset(0x328)] public nint CriticalSection;
-
+    [FieldOffset(0x328), CExporterTypeForce("CRITICAL_SECTION", true)] public CriticalSection CriticalSection;
     // Red: System sounds
     // Green: Sound effects, ambient noises, voices, instruments
     // Blue: Music
@@ -219,7 +229,7 @@ public unsafe partial struct SoundManager {
 [StructLayout(LayoutKind.Explicit, Size = 0x30)]
 public unsafe partial struct ClipSoundManager {
     [FieldOffset(0x00)] public SoundManager* SoundManager;
-    [FieldOffset(0x08)] private fixed byte CriticalSection[40];
+    [FieldOffset(0x08), CExporterTypeForce("CRITICAL_SECTION", true)] public CriticalSection CriticalSection;
 }
 
 /// <remarks> All busses use 44100 Hz sampling rate. </remarks>
